@@ -17,14 +17,9 @@ namespace KooliProjekt.WebAPI.Controllers
             _mediator = mediator;
         }
 
-        [HttpGet("MyInvoices/{page}/{pageSize}")]
-        public IActionResult Index(int page, int pageSize)
+        [HttpGet("MyInvoices")]
+        public IActionResult Index([FromQuery] MyInvoicesQuery query)
         {
-            var query = new MyInvoicesQuery
-            {
-                Page = page,
-                PageSize = pageSize
-            };
             var result = _mediator.Send(query).Result;
             return Result(result);
         }
@@ -55,14 +50,9 @@ namespace KooliProjekt.WebAPI.Controllers
             return Result(result);
         }
 
-        [HttpGet("AvailableCars/{page}/{pageSize}")]
-        public IActionResult AvailableCars(int page, int pageSize)
+        [HttpGet("AvailableCars")]
+        public IActionResult AvailableCars([FromQuery] ListAvailableCarsQuery query)
         {
-            var query = new ListAvailableCarsQuery
-            {
-                Page = page,
-                PageSize = pageSize
-            };
             var result = _mediator.Send(query).Result;
             return Result(result);
         }
@@ -78,14 +68,9 @@ namespace KooliProjekt.WebAPI.Controllers
             return Result(result);
         }
 
-        [HttpGet("MyBookings/{page}/{pageSize}")]
-        public IActionResult MyBookings(int page, int pageSize)
+        [HttpGet("MyBookings")]
+        public IActionResult MyBookings([FromQuery] ListMyBookingsQuery query)
         {
-            var query = new ListMyBookingsQuery
-            {
-                Page = page,
-                PageSize = pageSize
-            };
             var result = _mediator.Send(query).Result;
             return Result(result);
         }

@@ -1,4 +1,4 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -12,18 +12,18 @@ namespace KooliProjekt.Application.Features.Cars
 {
     public class SaveCarCommandHandler : IRequestHandler<SaveCarCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly ApplicationDbContext _context;
 
-        public SaveCarCommandHandler(ApplicationDbContext dbContext)
+        public SaveCarCommandHandler(ApplicationDbContext context)
         {
-            _dbContext = dbContext;
+            _context = context;
         }
 
         public async Task<OperationResult> Handle(SaveCarCommand request, CancellationToken cancellationToken)
         {
            var result = new OperationResult();
 
-            var carModelExists = await _dbContext.CarModels
+            var carModelExists = await _context.CarModels
                 .AnyAsync(carModel => carModel.Id == request.CarModelId);
             if (!carModelExists)
             {
@@ -34,17 +34,17 @@ namespace KooliProjekt.Application.Features.Cars
 
             if (request.Id == 0)
             {
-                _dbContext.Cars.Add(car);
+                _context.Cars.Add(car);
             }
             else
             {
-                car = await _dbContext.FindAsync<Car>(request.Id);
+                car = await _context.Cars.FindAsync(new object[] { request.Id }, cancellationToken);
             }
 
             car.RegistrationNumber = request.RegistrationNumber;
             car.CarModelId = request.CarModelId;
 
-            await _dbContext.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
 
             return result;
         }

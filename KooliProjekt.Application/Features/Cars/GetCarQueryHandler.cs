@@ -11,17 +11,17 @@ namespace KooliProjekt.Application.Features.Cars
 {
     internal class GetCarQueryHandler : IRequestHandler<GetCarQuery, OperationResult<CarDto>>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly ApplicationDbContext _context;
 
-        public GetCarQueryHandler(ApplicationDbContext dbContext)
+        public GetCarQueryHandler(ApplicationDbContext context)
         {
-            _dbContext = dbContext;
+            _context = context;
         }
 
         public async Task<OperationResult<CarDto>> Handle(GetCarQuery request, CancellationToken cancellationToken)
         {
             var response = new OperationResult<CarDto>();
-            response.Value = await _dbContext.Cars
+            response.Value = await _context.Cars
                 .Where(car => car.Id == request.Id)
                 .Select(car => new CarDto
                 {

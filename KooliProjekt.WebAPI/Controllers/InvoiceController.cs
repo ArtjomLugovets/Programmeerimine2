@@ -30,14 +30,9 @@ namespace KooliProjekt.WebAPI.Controllers
             return Result(invoice);
         }
 
-        [HttpGet("list/{page}/{pageSize}")]
-        public async Task<IActionResult> List(int page, int pageSize)
+        [HttpGet("list")]
+        public async Task<IActionResult> List([FromQuery] ListInvoicesQuery query)
         {
-            var query = new ListInvoicesQuery
-            {
-                Page = page,
-                PageSize = pageSize
-            };
 
             var invoices = await _mediator.Send(query);
             return Result(invoices);

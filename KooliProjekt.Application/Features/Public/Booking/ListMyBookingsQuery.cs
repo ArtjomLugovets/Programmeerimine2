@@ -1,15 +1,18 @@
-﻿using KooliProjekt.Application.Infrastructure.Paging;
+﻿using System;
+using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace KooliProjekt.Application.Features.Public.Booking
 {
     public class ListMyBookingsQuery : IRequest<OperationResult<PagedResult<MyBooking>>>
     {
-        public int Page { get; set; }
-        public int PageSize { get; set; }
+        public int Page { get; set; } = 1;
+        public int PageSize { get; set; } = 10;
+        public int? CarId { get; set; }
+        public DateTime? StartedFrom { get; set; }
+        public DateTime? StartedTo { get; set; }
+        public DateTime? FinishedFrom { get; set; }
+        public DateTime? FinishedTo { get; set; }
     }
 }

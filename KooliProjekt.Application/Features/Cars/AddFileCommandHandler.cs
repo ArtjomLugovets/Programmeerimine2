@@ -1,4 +1,4 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Infrastructure.Files;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;

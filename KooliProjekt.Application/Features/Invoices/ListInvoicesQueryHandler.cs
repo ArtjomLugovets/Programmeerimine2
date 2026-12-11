@@ -27,7 +27,7 @@ namespace KooliProjekt.Application.Features.Invoices
                 return response;
             }
 
-            if(request.InvoiceDate.HasValue && request.InvoiceDate.Value > System.DateTime.Now)
+            if(request.InvoiceDateFrom.HasValue && request.InvoiceDateTo.HasValue && request.InvoiceDateFrom > request.InvoiceDateTo)
             {
                 return response;
             }
@@ -39,14 +39,24 @@ namespace KooliProjekt.Application.Features.Invoices
                 query = query.Where(invoice => invoice.UserId == request.UserId.Value);
             }
 
-            if(request.InvoiceDate.HasValue)
+            if(request.InvoiceDateFrom.HasValue)
             {
-                query = query.Where(invoice => invoice.InvoiceDate >= request.InvoiceDate.Value);
+                query = query.Where(invoice => invoice.InvoiceDate >= request.InvoiceDateFrom.Value);
             }
 
-            if(request.Duedate.HasValue)
+            if(request.InvoiceDateTo.HasValue)
             {
-                query = query.Where(invoice => invoice.Duedate == request.Duedate.Value);
+                query = query.Where(invoice => invoice.InvoiceDate <= request.InvoiceDateTo.Value);
+            }
+
+            if(request.DueDateFrom.HasValue)
+            {
+                query = query.Where(invoice => invoice.Duedate >= request.DueDateFrom.Value);
+            }
+
+            if(request.DueDateTo.HasValue)
+            {
+                query = query.Where(invoice => invoice.Duedate <= request.DueDateTo.Value);
             }
 
             if(request.IsPaid.HasValue)

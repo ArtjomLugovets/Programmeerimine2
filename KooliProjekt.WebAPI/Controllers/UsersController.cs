@@ -30,14 +30,9 @@ namespace KooliProjekt.WebAPI.Controllers
             return Result(user);
         }
 
-        [HttpGet("list/{page}/{pageSize}")]
-        public async Task<IActionResult> List(int page, int pageSize)
+        [HttpGet("list")]
+        public async Task<IActionResult> List([FromQuery] ListUsersQuery query)
         {
-            var query = new ListUsersQuery
-            {
-                Page = page,
-                PageSize = pageSize
-            };
 
             var users = await _mediator.Send(query);
             return Result(users);

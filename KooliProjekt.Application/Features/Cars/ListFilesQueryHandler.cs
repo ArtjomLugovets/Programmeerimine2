@@ -1,8 +1,9 @@
-using KooliProjekt.Application.Data;
+﻿using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Infrastructure.Files;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -29,7 +30,8 @@ namespace KooliProjekt.Application.Features.Cars
                 return new List<StoredFileInfo>();
             }
 
-            return await _fileClient.List(FileStore.CarImages);
+            var files = await _fileClient.List(FileStore.CarImages);
+            return files.Where(file => file.CarId == request.CarId).ToList();
         }
     }
 }
