@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -10,18 +11,17 @@ namespace KooliProjekt.Application.Features.Invoices
 {
     public class DeleteInvoiceCommandHandler : IRequestHandler<DeleteInvoiceCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteInvoiceCommandHandler(ApplicationDbContext dbContext)
+        public DeleteInvoiceCommandHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(DeleteInvoiceCommand request, CancellationToken cancellationToken)
         {
-            await _dbContext.Invoices
-                .Where(invoice => invoice.Id == request.Id)
-                .ExecuteDeleteAsync();
+            await _unitOfWork.InvoiceRepository.DeleteAsync(request.Id, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return new OperationResult();
         }

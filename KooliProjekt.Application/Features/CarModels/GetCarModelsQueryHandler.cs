@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
@@ -11,17 +12,17 @@ namespace KooliProjekt.Application.Features.CarModels
 {
     internal class GetCarModelsQueryHandler : IRequestHandler<GetCarModelsQuery, OperationResult<CarModelDto>>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public GetCarModelsQueryHandler(ApplicationDbContext dbContext)
+        public GetCarModelsQueryHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult<CarModelDto>> Handle(GetCarModelsQuery request, CancellationToken cancellationToken)
         {
             var response = new OperationResult<CarModelDto>();
-            response.Value = await _dbContext.CarModels
+            response.Value = await _unitOfWork.CarModelRepository.Query
                 .Where(carModel => carModel.Id == request.Id)
                 .Select(carModel => new CarModelDto
                 {

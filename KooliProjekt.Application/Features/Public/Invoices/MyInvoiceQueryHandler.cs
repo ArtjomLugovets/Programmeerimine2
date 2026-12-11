@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +14,11 @@ namespace KooliProjekt.Application.Features.Public.Invoices
     public class MyInvoiceQueryHandler : IRequestHandler<MyInvoiceQuery, OperationResult<InvoiceDto>>
     {
         private readonly IUserProvider _userProvider;
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public MyInvoiceQueryHandler(IUserProvider userProvider, ApplicationDbContext dbContext)
+        public MyInvoiceQueryHandler(IUserProvider userProvider, IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
             _userProvider = userProvider;
         }
 
@@ -32,7 +33,7 @@ namespace KooliProjekt.Application.Features.Public.Invoices
                 return response;
             }
 
-            response.Value = await _dbContext.Invoices
+            response.Value = await _unitOfWork.InvoiceRepository.Query
                 .AsNoTracking()
                 .Where(invoice => invoice.UserId == userId && invoice.Id == request.Id)
                 .Select(invoice => new InvoiceDto

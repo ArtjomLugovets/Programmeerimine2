@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Paging;
@@ -17,11 +18,11 @@ namespace KooliProjekt.Application.Features.Public.User
     public class MyUserQueryHandler : IRequestHandler<MyUserQuery, OperationResult<UserDto>>
     {
         private readonly IUserProvider _userProvider;
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public MyUserQueryHandler(IUserProvider userProvider, ApplicationDbContext dbContext)
+        public MyUserQueryHandler(IUserProvider userProvider, IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
             _userProvider = userProvider;
         }
         public async Task<OperationResult<UserDto>> Handle(MyUserQuery request, CancellationToken cancellationToken)
@@ -35,7 +36,7 @@ namespace KooliProjekt.Application.Features.Public.User
                 return response;
             }
 
-            response.Value = await _dbContext.Users
+            response.Value = await _unitOfWork.UserRepository.Query
                 .AsNoTracking()
                 .Where(user => user.Id == userId)
                 .Select(user => new UserDto

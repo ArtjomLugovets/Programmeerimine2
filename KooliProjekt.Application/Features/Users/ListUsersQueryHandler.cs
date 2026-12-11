@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -12,15 +13,15 @@ namespace KooliProjekt.Application.Features.Users
 {
     internal class ListUsersQueryHandler : IRequestHandler<ListUsersQuery, OperationResult<PagedResult<UserDto>>>
     {
-        private readonly ApplicationDbContext _dbContext;
-        public ListUsersQueryHandler(ApplicationDbContext dbContext)
+        private readonly IUnitOfWork _unitOfWork;
+        public ListUsersQueryHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
         public async Task<OperationResult<PagedResult<UserDto>>> Handle(ListUsersQuery request, CancellationToken cancellationToken)
         {
             var response = new OperationResult<PagedResult<UserDto>>();
-            response.Value = await _dbContext.Users
+            response.Value = await _unitOfWork.UserRepository.Query
                 .Select(user => new UserDto
                 {
                     Id = user.Id,

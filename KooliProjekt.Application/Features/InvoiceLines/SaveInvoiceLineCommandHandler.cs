@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -9,18 +10,18 @@ namespace KooliProjekt.Application.Features.InvoiceLines
 {
     public class SaveInvoiceLineCommandHandler : IRequestHandler<SaveInvoiceLineCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SaveInvoiceLineCommandHandler(ApplicationDbContext dbContext)
+        public SaveInvoiceLineCommandHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(SaveInvoiceLineCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult();
 
-            var bookingExists = await _dbContext.Bookings
+            var bookingExists = await _unitOfWork.BookingRepository.Query
                 .AnyAsync(booking => booking.Id == request.BookingId);
             if (!bookingExists)
             {
@@ -31,11 +32,11 @@ namespace KooliProjekt.Application.Features.InvoiceLines
 
             if (request.Id == 0)
             {
-                _dbContext.InvoiceLines.Add(invoiceLine);
+                await _unitOfWork.InvoiceLineRepository.AddAsync(invoiceLine, cancellationToken);
             }
             else
             {
-                invoiceLine = await _dbContext.FindAsync<InvoiceLine>(request.Id);
+                invoiceLine = await _unitOfWork.InvoiceLineRepository.GetByIdAsync(request.Id);
             }
 
             invoiceLine.LineItem = request.LineItem;
@@ -45,7 +46,7 @@ namespace KooliProjekt.Application.Features.InvoiceLines
             invoiceLine.Total = request.Total;
             invoiceLine.BookingId = request.BookingId;
 
-            await _dbContext.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             return result;
         }

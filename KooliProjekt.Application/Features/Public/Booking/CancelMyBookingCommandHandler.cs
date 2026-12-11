@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Features.Public.Booking;
 using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Paging;
@@ -16,14 +17,14 @@ namespace KooliProjekt.Application.Features.Public.Bookings
     public class CancelMyBookingCommandHandler : IRequestHandler<CancelMyBookingCommand, OperationResult>
     {
         private readonly IUserProvider _userProvider;
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
         public CancelMyBookingCommandHandler(
             IUserProvider userProvider,
-            ApplicationDbContext dbContext)
+            IUnitOfWork unitOfWork)
         {
             _userProvider = userProvider;
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(
@@ -40,7 +41,7 @@ namespace KooliProjekt.Application.Features.Public.Bookings
                 return response;
             }
 
-            var booking = await _dbContext.Bookings
+            var booking = await _unitOfWork.BookingRepository.Query
                 .FirstOrDefaultAsync(
                     booking => booking.Id == request.Id &&
                                booking.UserId == userId,
@@ -58,9 +59,9 @@ namespace KooliProjekt.Application.Features.Public.Bookings
                 return response;
             }
 
-            _dbContext.Bookings.Remove(booking);
+            await _unitOfWork.BookingRepository.DeleteAsync(booking.Id, cancellationToken);
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return response;
         }

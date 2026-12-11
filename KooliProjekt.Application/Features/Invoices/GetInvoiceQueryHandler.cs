@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
@@ -11,17 +12,17 @@ namespace KooliProjekt.Application.Features.Invoices
 {
     internal class GetInvoiceQueryHandler : IRequestHandler<GetInvoiceQuery, OperationResult<InvoiceDto>>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public GetInvoiceQueryHandler(ApplicationDbContext dbContext)
+        public GetInvoiceQueryHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult<InvoiceDto>> Handle(GetInvoiceQuery request, CancellationToken cancellationToken)
         {
             var response = new OperationResult<InvoiceDto>();
-            response.Value = await _dbContext.Invoices
+            response.Value = await _unitOfWork.InvoiceRepository.Query
                 .Where(invoice => invoice.Id == request.Id)
                 .Select(invoice => new InvoiceDto
                 {

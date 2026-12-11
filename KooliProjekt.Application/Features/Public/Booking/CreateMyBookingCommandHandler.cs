@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Features.Public.Booking;
 using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Paging;
@@ -17,14 +18,14 @@ namespace KooliProjekt.Application.Features.Public.Bookings
     public class CreateMyBookingCommandHandler : IRequestHandler<CreateMyBookingCommand, OperationResult>
     {
         private readonly IUserProvider _userProvider;
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
         public CreateMyBookingCommandHandler(
             IUserProvider userProvider,
-            ApplicationDbContext dbContext)
+            IUnitOfWork unitOfWork)
         {
             _userProvider = userProvider;
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(
@@ -41,7 +42,7 @@ namespace KooliProjekt.Application.Features.Public.Bookings
                 return response;
             }
 
-            var userExists = await _dbContext.Users
+            var userExists = await _unitOfWork.UserRepository.Query
                 .AnyAsync(user => user.Id == userId, cancellationToken);
 
             if (!userExists)
@@ -50,7 +51,7 @@ namespace KooliProjekt.Application.Features.Public.Bookings
                 return response;
             }
 
-            var car = await _dbContext.Cars
+            var car = await _unitOfWork.CarRepository.Query
                 .FirstOrDefaultAsync(car => car.Id == request.CarId, cancellationToken);
 
             if (car == null)
@@ -71,7 +72,7 @@ namespace KooliProjekt.Application.Features.Public.Bookings
                 return response;
             }
 
-            var overlappingBooking = await _dbContext.Bookings
+            var overlappingBooking = await _unitOfWork.BookingRepository.Query
                 .AnyAsync(booking =>
                     booking.CarId == request.CarId &&
                     booking.Started < request.Finished &&
@@ -96,9 +97,9 @@ namespace KooliProjekt.Application.Features.Public.Bookings
                 UserId = userId.Value
             };
 
-            _dbContext.Bookings.Add(booking);
+            await _unitOfWork.BookingRepository.AddAsync(booking, cancellationToken);
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return response;
         }

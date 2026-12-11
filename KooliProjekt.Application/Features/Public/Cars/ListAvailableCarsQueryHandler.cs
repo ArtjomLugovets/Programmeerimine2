@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +14,11 @@ namespace KooliProjekt.Application.Features.Public.Cars
     public class ListAvailableCarsQueryHandler : IRequestHandler<ListAvailableCarsQuery, OperationResult<PagedResult<AvailableCar>>>
     {
         private readonly IUserProvider _userProvider;
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public ListAvailableCarsQueryHandler(IUserProvider userProvider, ApplicationDbContext dbContext)
+        public ListAvailableCarsQueryHandler(IUserProvider userProvider, IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
             _userProvider = userProvider;
         }
         public async Task<OperationResult<PagedResult<AvailableCar>>> Handle(ListAvailableCarsQuery request, CancellationToken cancellationToken)
@@ -26,7 +27,7 @@ namespace KooliProjekt.Application.Features.Public.Cars
 
             var now = DateTime.Now;
 
-            response.Value = await _dbContext.Cars
+            response.Value = await _unitOfWork.CarRepository.Query
                 .Where(car => !car.Bookings.Any(booking =>
                     booking.Started <= now &&
                     booking.Finished > now))

@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Files;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -9,18 +10,18 @@ namespace KooliProjekt.Application.Features.Cars
 {
     public class GetFileCommandHandler : IRequestHandler<GetFileCommand, StoredFile>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IFileClient _fileClient;
 
-        public GetFileCommandHandler(ApplicationDbContext context, IFileClient fileClient)
+        public GetFileCommandHandler(IUnitOfWork unitOfWork, IFileClient fileClient)
         {
-            _context = context;
+            _unitOfWork = unitOfWork;
             _fileClient = fileClient;
         }
 
         public async Task<StoredFile> Handle(GetFileCommand request, CancellationToken cancellationToken)
         {
-            var carExists = await _context.Cars
+            var carExists = await _unitOfWork.CarRepository.Query
                 .AnyAsync(car => car.Id == request.CarId, cancellationToken);
 
             if (!carExists)

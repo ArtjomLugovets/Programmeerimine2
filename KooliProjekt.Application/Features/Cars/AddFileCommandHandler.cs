@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Files;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
@@ -13,19 +14,19 @@ namespace KooliProjekt.Application.Features.Cars
 {
     public class AddFileCommandHandler : IRequestHandler<AddFileCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IFileClient _fileClient;
 
-        public AddFileCommandHandler(ApplicationDbContext context, IFileClient fileClient)
+        public AddFileCommandHandler(IUnitOfWork unitOfWork, IFileClient fileClient)
         {
-            _context = context;
+            _unitOfWork = unitOfWork;
             _fileClient = fileClient;
         }
 
         public async Task<OperationResult> Handle(AddFileCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult();
-            var carExists = await _context.Cars.AnyAsync(car => car.Id == request.CarId, cancellationToken);
+            var carExists = await _unitOfWork.CarRepository.Query.AnyAsync(car => car.Id == request.CarId, cancellationToken);
 
             if (!carExists)
             {

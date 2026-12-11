@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -9,25 +10,25 @@ namespace KooliProjekt.Application.Features.Bookings
 {
     internal class SaveBookingCommandHandler : IRequestHandler<SaveBookingCommand, OperationResult>
     {
-        public readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SaveBookingCommandHandler(ApplicationDbContext dbContext)
+        public SaveBookingCommandHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(SaveBookingCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult();
 
-            var userExists = await _dbContext.Users
+            var userExists = await _unitOfWork.UserRepository.Query
                 .AnyAsync(user => user.Id == request.UserId);
             if (!userExists)
             {
                 return result.AddPropertyError("UserId", "Cannot find user with ID " + request.UserId);
             }
 
-            var carExists = await _dbContext.Cars
+            var carExists = await _unitOfWork.CarRepository.Query
                 .AnyAsync(car => car.Id == request.CarId);
             if (!carExists)
             {
@@ -38,11 +39,11 @@ namespace KooliProjekt.Application.Features.Bookings
 
             if (request.Id == 0)
             {
-                _dbContext.Bookings.Add(booking);
+                await _unitOfWork.BookingRepository.AddAsync(booking, cancellationToken);
             }
             else
             {
-                booking = await _dbContext.FindAsync<Booking>(request.Id);
+                booking = await _unitOfWork.BookingRepository.GetByIdAsync(request.Id);
             }
 
             booking.Started = request.Started;
@@ -54,7 +55,7 @@ namespace KooliProjekt.Application.Features.Bookings
             booking.CarId = request.CarId;
             booking.UserId = request.UserId;
 
-            await _dbContext.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             return result;
         }

@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
@@ -11,17 +12,17 @@ namespace KooliProjekt.Application.Features.Bookings
 {
     internal class GetBookingQueryHandler : IRequestHandler<GetBookingQuery, OperationResult<BookingDto>>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public GetBookingQueryHandler(ApplicationDbContext dbContext)
+        public GetBookingQueryHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult<BookingDto>> Handle(GetBookingQuery request, CancellationToken cancellationToken)
         {
             var response = new OperationResult<BookingDto>();
-            response.Value = await _dbContext.Bookings
+            response.Value = await _unitOfWork.BookingRepository.Query
                 .AsNoTracking()
                 .Where(booking => booking.Id == request.Id)
                 .Select(booking => new BookingDto

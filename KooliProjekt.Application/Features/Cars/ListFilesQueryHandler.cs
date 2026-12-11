@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Files;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -10,12 +11,12 @@ namespace KooliProjekt.Application.Features.Cars
 {
     public class ListFilesQueryHandler : IRequestHandler<ListFilesQuery, IReadOnlyList<StoredFileInfo>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IUnitOfWork _unitOfWork;
         private readonly IFileClient _fileClient;
 
-        public ListFilesQueryHandler(ApplicationDbContext context, IFileClient fileClient)
+        public ListFilesQueryHandler(IUnitOfWork unitOfWork, IFileClient fileClient)
         {
-            _context = context;
+            _unitOfWork = unitOfWork;
             _fileClient = fileClient;
         }
 
@@ -23,7 +24,7 @@ namespace KooliProjekt.Application.Features.Cars
             ListFilesQuery request,
             CancellationToken cancellationToken)
         {
-            var carExists = await _context.Cars.AnyAsync(car => car.Id == request.CarId, cancellationToken);
+            var carExists = await _unitOfWork.CarRepository.Query.AnyAsync(car => car.Id == request.CarId, cancellationToken);
             if (!carExists)
             {
                 return new List<StoredFileInfo>();

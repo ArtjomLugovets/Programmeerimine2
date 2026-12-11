@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Features.Public.Booking;
 using KooliProjekt.Application.Infrastructure;
@@ -18,14 +19,14 @@ namespace KooliProjekt.Application.Features.Public.Bookings
     public class ListMyBookingsQueryHandler : IRequestHandler<ListMyBookingsQuery, OperationResult<PagedResult<MyBooking>>>
     {
         private readonly IUserProvider _userProvider;
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
         public ListMyBookingsQueryHandler(
             IUserProvider userProvider,
-            ApplicationDbContext dbContext)
+            IUnitOfWork unitOfWork)
         {
             _userProvider = userProvider;
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult<PagedResult<MyBooking>>> Handle(
@@ -42,7 +43,7 @@ namespace KooliProjekt.Application.Features.Public.Bookings
                 return response;
             }
 
-            response.Value = await _dbContext.Bookings
+            response.Value = await _unitOfWork.BookingRepository.Query
                 .AsNoTracking()
                 .Where(booking => booking.UserId == userId)
                 .OrderByDescending(booking => booking.Started)

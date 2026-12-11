@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -16,14 +17,14 @@ namespace KooliProjekt.Application.Features.Public.User
     public class UpdateMyUserCommandHandler : IRequestHandler<UpdateMyUserCommand, OperationResult>
     {
         private readonly IUserProvider _userProvider;
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
         public UpdateMyUserCommandHandler(
             IUserProvider userProvider,
-            ApplicationDbContext dbContext)
+            IUnitOfWork unitOfWork)
         {
             _userProvider = userProvider;
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(
@@ -40,7 +41,7 @@ namespace KooliProjekt.Application.Features.Public.User
                 return response;
             }
 
-            var user = await _dbContext.Users
+            var user = await _unitOfWork.UserRepository.Query
                 .FirstOrDefaultAsync(user => user.Id == userId, cancellationToken);
 
             if (user == null)
@@ -53,7 +54,7 @@ namespace KooliProjekt.Application.Features.Public.User
             user.Phone = request.Phone;
             user.Email = request.Email;
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return response;
         }

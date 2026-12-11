@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -12,15 +13,15 @@ namespace KooliProjekt.Application.Features.Cars
 {
     internal class ListCarsQueryHandler : IRequestHandler<ListCarsQuery, OperationResult<PagedResult<CarDto>>>
     {
-        private readonly ApplicationDbContext _dbContext;
-        public ListCarsQueryHandler(ApplicationDbContext dbContext)
+        private readonly IUnitOfWork _unitOfWork;
+        public ListCarsQueryHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
         public async Task<OperationResult<PagedResult<CarDto>>> Handle(ListCarsQuery request, CancellationToken cancellationToken)
         {
             var response = new OperationResult<PagedResult<CarDto>>();
-            response.Value = await _dbContext.Cars
+            response.Value = await _unitOfWork.CarRepository.Query
                 .Select(car => new CarDto
                 {
                     Id = car.Id,

@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -10,18 +11,17 @@ namespace KooliProjekt.Application.Features.Users
 {
     public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteUserCommandHandler(ApplicationDbContext dbContext)
+        public DeleteUserCommandHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
         {
-            await _dbContext.Users
-                .Where(user => user.Id == request.Id)
-                .ExecuteDeleteAsync();
+            await _unitOfWork.UserRepository.DeleteAsync(request.Id, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return new OperationResult();
         }

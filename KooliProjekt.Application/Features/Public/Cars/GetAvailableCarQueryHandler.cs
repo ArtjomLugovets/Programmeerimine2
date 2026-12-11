@@ -1,5 +1,6 @@
-﻿using Azure;
+using Azure;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -17,11 +18,11 @@ namespace KooliProjekt.Application.Features.Public.Cars
     public class GetAvailableCarQueryHandler : IRequestHandler<GetAvailableCarQuery, OperationResult<AvailableCar>>
     {
         private readonly IUserProvider _userProvider;
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public GetAvailableCarQueryHandler(IUserProvider userProvider, ApplicationDbContext dbContext)
+        public GetAvailableCarQueryHandler(IUserProvider userProvider, IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
             _userProvider = userProvider;
         }
 
@@ -31,7 +32,7 @@ namespace KooliProjekt.Application.Features.Public.Cars
 
             var now = DateTime.Now;
 
-            response.Value = await _dbContext.Cars
+            response.Value = await _unitOfWork.CarRepository.Query
                 .Where(car => car.Id == request.CarId &&
                     !car.Bookings.Any(booking =>
                         booking.Started <= now &&

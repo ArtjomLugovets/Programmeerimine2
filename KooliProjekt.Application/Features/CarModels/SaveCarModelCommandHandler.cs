@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using System;
@@ -11,11 +12,11 @@ namespace KooliProjekt.Application.Features.CarModels
 {
     public class SaveCarModelCommandHandler : IRequestHandler<SaveCarModelCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SaveCarModelCommandHandler(ApplicationDbContext dbContext)
+        public SaveCarModelCommandHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(SaveCarModelCommand request, CancellationToken cancellationToken)
@@ -26,16 +27,16 @@ namespace KooliProjekt.Application.Features.CarModels
             
             if(request.Id == 0)
             {
-                _dbContext.CarModels.Add(carModel);
+                await _unitOfWork.CarModelRepository.AddAsync(carModel, cancellationToken);
             }
             else
             {
-                carModel = await _dbContext.FindAsync<CarModel>(request.Id);
+                carModel = await _unitOfWork.CarModelRepository.GetByIdAsync(request.Id);
             }
 
             carModel.Name = request.Name;
 
-            await _dbContext.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             return result;
         }

@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -13,18 +14,17 @@ namespace KooliProjekt.Application.Features.Bookings
 {
     internal class DeleteBookingCommandHandler : IRequestHandler<DeleteBookingCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public DeleteBookingCommandHandler(ApplicationDbContext dbContext)
+        public DeleteBookingCommandHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(DeleteBookingCommand request, CancellationToken cancellationToken)
         {
-            await _dbContext.Bookings
-                .Where(booking => booking.Id == request.Id)
-                .ExecuteDeleteAsync();
+            await _unitOfWork.BookingRepository.DeleteAsync(request.Id, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return new OperationResult();
         }

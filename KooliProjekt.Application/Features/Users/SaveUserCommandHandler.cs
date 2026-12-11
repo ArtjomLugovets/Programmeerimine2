@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using System.Threading;
@@ -8,11 +9,11 @@ namespace KooliProjekt.Application.Features.Users
 {
     public class SaveUserCommandHandler : IRequestHandler<SaveUserCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SaveUserCommandHandler(ApplicationDbContext dbContext)
+        public SaveUserCommandHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(SaveUserCommand request, CancellationToken cancellationToken)
@@ -22,11 +23,11 @@ namespace KooliProjekt.Application.Features.Users
 
             if (request.Id == 0)
             {
-                _dbContext.Users.Add(user);
+                await _unitOfWork.UserRepository.AddAsync(user, cancellationToken);
             }
             else
             {
-                user = await _dbContext.FindAsync<User>(request.Id);
+                user = await _unitOfWork.UserRepository.GetByIdAsync(request.Id);
             }
 
             user.Name = request.Name;
@@ -35,7 +36,7 @@ namespace KooliProjekt.Application.Features.Users
             user.IsAdmin = request.IsAdmin;
             user.Password = request.Password;
 
-            await _dbContext.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             return result;
         }

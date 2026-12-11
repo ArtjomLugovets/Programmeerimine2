@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -9,18 +10,18 @@ namespace KooliProjekt.Application.Features.Invoices
 {
     public class SaveInvoiceCommandHandler : IRequestHandler<SaveInvoiceCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SaveInvoiceCommandHandler(ApplicationDbContext dbContext)
+        public SaveInvoiceCommandHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(SaveInvoiceCommand request, CancellationToken cancellationToken)
         {
             var result = new OperationResult();
 
-            var userExists = await _dbContext.Users
+            var userExists = await _unitOfWork.UserRepository.Query
                 .AnyAsync(user => user.Id == request.UserId);
             if (!userExists)
             {
@@ -31,11 +32,11 @@ namespace KooliProjekt.Application.Features.Invoices
 
             if (request.Id == 0)
             {
-                _dbContext.Invoices.Add(invoice);
+                await _unitOfWork.InvoiceRepository.AddAsync(invoice, cancellationToken);
             }
             else
             {
-                invoice = await _dbContext.FindAsync<Invoice>(request.Id);
+                invoice = await _unitOfWork.InvoiceRepository.GetByIdAsync(request.Id);
             }
 
             invoice.InvoiceDate = request.InvoiceDate;
@@ -43,7 +44,7 @@ namespace KooliProjekt.Application.Features.Invoices
             invoice.UserId = request.UserId;
             invoice.IsPaid = request.IsPaid;
 
-            await _dbContext.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync();
 
             return result;
         }

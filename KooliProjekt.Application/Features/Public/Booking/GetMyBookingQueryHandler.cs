@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
@@ -15,14 +16,14 @@ namespace KooliProjekt.Application.Features.Public.Booking
     public class GetMyBookingQueryHandler : IRequestHandler<GetMyBookingQuery, OperationResult<MyBooking>>
     {
         private readonly IUserProvider _userProvider;
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
         public GetMyBookingQueryHandler(
             IUserProvider userProvider,
-            ApplicationDbContext dbContext)
+            IUnitOfWork unitOfWork)
         {
             _userProvider = userProvider;
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult<MyBooking>> Handle(GetMyBookingQuery request, CancellationToken cancellationToken)
@@ -36,7 +37,7 @@ namespace KooliProjekt.Application.Features.Public.Booking
                 return response;
             }
 
-            response.Value = await _dbContext.Bookings
+            response.Value = await _unitOfWork.BookingRepository.Query
                 .AsNoTracking()
                 .Where(booking => booking.Id == request.BookingId && booking.UserId == userId)
                 .Select(booking => new MyBooking

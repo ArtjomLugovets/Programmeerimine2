@@ -1,4 +1,4 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
 using KooliProjekt.Application.Infrastructure.Files;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
@@ -12,12 +12,10 @@ namespace KooliProjekt.Application.Features.Cars
 {
     public class DeleteFileCommandHandler : IRequestHandler<DeleteFileCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _context;
         private readonly IFileClient _fileClient;
 
-        public DeleteFileCommandHandler(ApplicationDbContext context, IFileClient fileClient)
+        public DeleteFileCommandHandler(IFileClient fileClient)
         {
-            _context = context;
             _fileClient = fileClient;
         }
 

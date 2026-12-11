@@ -1,4 +1,5 @@
-﻿using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -12,15 +13,15 @@ namespace KooliProjekt.Application.Features.Bookings
 {
     internal class ListBookingQueryHandler : IRequestHandler<ListBookingQuery, OperationResult<PagedResult<BookingDto>>>
     {
-        private readonly ApplicationDbContext _dbContext;
-        public ListBookingQueryHandler(ApplicationDbContext dbContext)
+        private readonly IUnitOfWork _unitOfWork;
+        public ListBookingQueryHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
         public async Task<OperationResult<PagedResult<BookingDto>>> Handle(ListBookingQuery request, CancellationToken cancellationToken)
         {
             var response = new OperationResult<PagedResult<BookingDto>>();
-            response.Value = await _dbContext.Bookings
+            response.Value = await _unitOfWork.BookingRepository.Query
                 .AsNoTracking()
                 .Select(booking => new BookingDto
                 {

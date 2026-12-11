@@ -1,4 +1,5 @@
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -11,10 +12,10 @@ namespace KooliProjekt.Application.Features.Invoices
 {
     internal class ListInvoicesQueryHandler : IRequestHandler<ListInvoicesQuery, OperationResult<PagedResult<InvoiceDto>>>
     {
-        private readonly ApplicationDbContext _dbContext;
-        public ListInvoicesQueryHandler(ApplicationDbContext dbContext)
+        private readonly IUnitOfWork _unitOfWork;
+        public ListInvoicesQueryHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult<PagedResult<InvoiceDto>>> Handle(ListInvoicesQuery request, CancellationToken cancellationToken)
@@ -32,7 +33,7 @@ namespace KooliProjekt.Application.Features.Invoices
                 return response;
             }
 
-            var query = _dbContext.Invoices.AsQueryable();
+            var query = _unitOfWork.InvoiceRepository.Query.AsQueryable();
 
             if(request.UserId.HasValue)
             {
